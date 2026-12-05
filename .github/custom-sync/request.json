@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "request_id": "catchup-20261205-android-release-identity-tests",
+  "request_id": "catchup-20261205-android-unsigned-agp-guard",
   "targets": [
     {
       "branch": "dev",
-      "expected_head": "058c405c7961f1afca90e27721c123be2c7134bd",
+      "expected_head": "5d2f3e51206dbd76d996bfd43f2da3948ed2086e",
       "upstream_sha": "c59b6651e4faa7b5c8d6a826575692e2a9a4251e",
-      "expected_tree": "7f0b706189c6896b7d836ab945ad030f500d3561"
+      "expected_tree": "420cb8078b622e21e4720f95cffea7cdb1c83e4e"
     }
   ]
 }
