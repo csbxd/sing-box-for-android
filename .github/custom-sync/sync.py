@@ -28,6 +28,7 @@ REPLAYS = {
         'd30d0f363ca11abba42ebd71a92eabc7b34bd62b',
         'ef5787b67687f2d2052591dae7f8f0c6dc2b1a81',
         'd322973089c332cf17c7042574847f243e1f2735',
+        '3959cbc35d090f84f922efb176495b878a4cfe2a',
     ],
     'main': [], 'stable': [], 'wip': [],
 }
