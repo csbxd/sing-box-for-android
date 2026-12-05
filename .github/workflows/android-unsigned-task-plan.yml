@@ -1,0 +1,37 @@
+name: Inspect unsigned Android release task graph
+on:
+  push:
+    branches: [maintenance/android-release-tests-20261205]
+    paths: ['.github/workflows/android-unsigned-task-plan.yml']
+permissions:
+  contents: read
+jobs:
+  task-plan:
+    if: github.repository == 'csbxd/sing-box-for-android' && github.ref == 'refs/heads/maintenance/android-release-tests-20261205'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          ref: eee55195700c7d536388ffc9f80c9eca4c87e420
+          persist-credentials: false
+      - uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install pinned Android SDK
+        run: bash .github/scripts/setup_android_sdk.sh
+      - name: Print blocked task identities without executing any Gradle task
+        env:
+          CUSTOM_ANDROID_COMPILE_CHECK: 'true'
+          CUSTOM_COMPILE_VERSION_NAME: '1.15.0-alpha.15.c1'
+          CUSTOM_COMPILE_VERSION_CODE: '752'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          src = Path('.github/scripts/compile_unsigned.init.gradle').read_text()
+          anchor = 'gradle.taskGraph.whenReady { graph ->'
+          assert src.count(anchor) == 1
+          Path('/tmp/gradle-unsigned-task-inspection.gradle').write_text(src.replace(anchor, anchor + "\n    graph.allTasks.each { println(\"PLAN_TASK \" + it.path + \" TYPE \" + it.class.name) }"))
+          PY
+          ./gradlew --no-daemon --dry-run --max-workers=2 --init-script /tmp/gradle-unsigned-task-inspection.gradle :app:assembleOtherRelease :app:assembleOtherLegacyRelease :app:testOtherReleaseUnitTest :app:testOtherLegacyReleaseUnitTest
