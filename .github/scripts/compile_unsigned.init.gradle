@@ -22,12 +22,32 @@ gradle.beforeProject { project ->
     }
 }
 gradle.taskGraph.whenReady { graph ->
-    if (graph.allTasks.any { task ->
-        task.name.toLowerCase().contains('debug') ||
-        task.name.toLowerCase().contains('sign') ||
-        task.name.toLowerCase().contains('publish') ||
-        task.name.toLowerCase().contains('upload')
-    }) {
-        throw new GradleException('Signing, debug, upload and publish tasks are forbidden in compile-only CI')
+    def app = gradle.rootProject.project(':app')
+    def android = app.extensions.getByName('android')
+    if (android.buildTypes.any { it.signingConfig != null }) {
+        throw new GradleException('Compile-only CI requires every app build type to be unsigned')
+    }
+    // These exact AGP tasks only prepare local metadata or strip native symbols.
+    // Require both the observed path and AGP type; never allow key or publishing tasks.
+    def metadataOnly = [
+        ':app:stripOtherReleaseDebugSymbols': 'StripDebugSymbolsTask',
+        ':app:stripOtherLegacyReleaseDebugSymbols': 'StripDebugSymbolsTask',
+        ':app:mergeOtherReleaseNativeDebugMetadata': 'MergeNativeDebugMetadataTask',
+        ':app:mergeOtherLegacyReleaseNativeDebugMetadata': 'MergeNativeDebugMetadataTask',
+        ':app:writeOtherReleaseSigningConfigVersions': 'SigningConfigVersionsWriterTask',
+        ':app:writeOtherLegacyReleaseSigningConfigVersions': 'SigningConfigVersionsWriterTask',
+        ':libxposed-api:prepareLintJarForPublish': 'PrepareLintJarForPublish'
+    ]
+    def blocked = graph.allTasks.findAll { task ->
+        def name = task.name.toLowerCase(Locale.ROOT)
+        boolean suspicious = ['debug', 'sign', 'publish', 'upload'].any { name.contains(it) }
+        String expected = metadataOnly[task.path]
+        boolean metadata = expected != null &&
+            task.class.name == 'com.android.build.gradle.internal.tasks.' + expected + '_Decorated'
+        suspicious && !metadata
+    }
+    if (!blocked.empty) {
+        throw new GradleException('Signing, debug, upload and publish tasks are forbidden in compile-only CI: ' +
+            blocked.collect { it.path }.join(', '))
     }
 }
