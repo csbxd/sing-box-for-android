@@ -1,26 +1,12 @@
 {
   "schema": 1,
-  "request_id": "catchup-20261205-android-actions-restored",
+  "request_id": "catchup-20261205-android-gradle-integrity",
   "targets": [
     {
       "branch": "dev",
-      "expected_head": "73965dcd4318b7a57e001669515553ebd12a1f8a",
-      "upstream_sha": "c59b6651e4faa7b5c8d6a826575692e2a9a4251e"
-    },
-    {
-      "branch": "main",
-      "expected_head": "e82e4deac43da78b42b8fdb722176290cf738fb2",
-      "upstream_sha": "f8d872366f15945f2bde7ebd2f8c47079ff36494"
-    },
-    {
-      "branch": "stable",
-      "expected_head": "092aefd125420a9862a461093b6ce6be65b9afa6",
-      "upstream_sha": "092aefd125420a9862a461093b6ce6be65b9afa6"
-    },
-    {
-      "branch": "wip",
-      "expected_head": "2ce3c747af032b48bd7696f31dd8856ac7f3f917",
-      "upstream_sha": "2ce3c747af032b48bd7696f31dd8856ac7f3f917"
+      "expected_head": "a6f6878654f2537931f3b59f9fe7ef0d161671f1",
+      "upstream_sha": "c59b6651e4faa7b5c8d6a826575692e2a9a4251e",
+      "expected_tree": "3b36a106ba06c57095fc4deab3df15b130297791"
     }
   ]
 }
