@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "request_id": "catchup-20261205-android-gradle-integrity",
+  "request_id": "catchup-20261205-android-release-identity-tests",
   "targets": [
     {
       "branch": "dev",
-      "expected_head": "a6f6878654f2537931f3b59f9fe7ef0d161671f1",
+      "expected_head": "058c405c7961f1afca90e27721c123be2c7134bd",
       "upstream_sha": "c59b6651e4faa7b5c8d6a826575692e2a9a4251e",
-      "expected_tree": "3b36a106ba06c57095fc4deab3df15b130297791"
+      "expected_tree": "7f0b706189c6896b7d836ab945ad030f500d3561"
     }
   ]
 }
