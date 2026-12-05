@@ -5,7 +5,13 @@ if (System.getenv('CUSTOM_ANDROID_COMPILE_CHECK') != 'true' ||
 }
 gradle.beforeProject { project ->
     project.pluginManager.withPlugin('com.android.application') {
-        project.extensions.getByName('androidComponents').finalizeDsl { android ->
+        def components = project.extensions.getByName('androidComponents')
+        components.beforeVariants(components.selector().withBuildType('release')) { variant ->
+            if (variant.name in ['otherRelease', 'otherLegacyRelease']) {
+                variant.enableUnitTest = true
+            }
+        }
+        components.finalizeDsl { android ->
             android.defaultConfig.versionName = System.getenv('CUSTOM_COMPILE_VERSION_NAME')
             android.defaultConfig.versionCode = Integer.parseInt(System.getenv('CUSTOM_COMPILE_VERSION_CODE'))
             android.defaultConfig.buildConfigField('boolean', 'CUSTOM_RELEASE', 'true')

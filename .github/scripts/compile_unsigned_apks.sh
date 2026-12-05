@@ -20,6 +20,13 @@ from pathlib import Path
 import re
 import subprocess
 import zipfile
+import xml.etree.ElementTree as ET
+
+for variant in ("OtherRelease", "OtherLegacyRelease"):
+    report = Path("app/build/test-results") / ("test" + variant + "UnitTest") / "TEST-io.nekohasekai.sfa.ReleaseIdentityTest.xml"
+    suite = ET.parse(report).getroot()
+    assert any(case.attrib.get("name") == "compileValidationUsesExactReleaseIdentity" and len(case) == 0
+               for case in suite.findall("testcase")), report
 
 apks = list(Path("app/build/outputs/apk/other/release").glob("*.apk"))
 apks += list(Path("app/build/outputs/apk/otherLegacy/release").glob("*.apk"))
