@@ -1,12 +1,26 @@
 {
   "schema": 1,
-  "request_id": "catchup-20261205-android-unsigned-agp-guard",
+  "request_id": "weekly-20261207-android-alpha17",
   "targets": [
     {
       "branch": "dev",
-      "expected_head": "5d2f3e51206dbd76d996bfd43f2da3948ed2086e",
-      "upstream_sha": "c59b6651e4faa7b5c8d6a826575692e2a9a4251e",
-      "expected_tree": "420cb8078b622e21e4720f95cffea7cdb1c83e4e"
+      "expected_head": "87216c15c9f2263e5e210deb510c968096daed1f",
+      "upstream_sha": "c9ca21f80d058662ad023b7c4d5997cc621d8a5d"
+    },
+    {
+      "branch": "main",
+      "expected_head": "f8d872366f15945f2bde7ebd2f8c47079ff36494",
+      "upstream_sha": "80b0d5b043727c0047324438ced33e55f352b46e"
+    },
+    {
+      "branch": "stable",
+      "expected_head": "092aefd125420a9862a461093b6ce6be65b9afa6",
+      "upstream_sha": "092aefd125420a9862a461093b6ce6be65b9afa6"
+    },
+    {
+      "branch": "wip",
+      "expected_head": "2ce3c747af032b48bd7696f31dd8856ac7f3f917",
+      "upstream_sha": "2ce3c747af032b48bd7696f31dd8856ac7f3f917"
     }
   ]
 }
