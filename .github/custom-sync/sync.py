@@ -39,7 +39,7 @@ REPLAYS = {
 REPLAY_BRIDGES = {
     ('dev', '8a3823d24d83290c7720899f26d1451c209107d1', '53dbcb48629f87de56ec3240436ae96f62745c19'): (
         'c861cde50e2a93bc8173b16b3c26c75fb3028c54',
-        'abe7e026f8722aee4120c3e2622d12c5b64c8408',
+        'b0bf5eda89b79945d433e6ff7932b3dc3989fd95',
     ),
 }
 
