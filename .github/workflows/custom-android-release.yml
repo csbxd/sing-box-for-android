@@ -122,13 +122,22 @@ jobs:
           SING_BOX_BUILD_VERSION: ${{ needs.plan.outputs.version }}
           ARCH: ${{ matrix.arch }}
         run: |
-          # Require explicit version support; never silently embed an upstream version.
-          grep -q 'SING_BOX_BUILD_VERSION' cmd/internal/build_shared/tag.go
-          make lib_install
-          export PATH="$PATH:$(go env GOPATH)/bin"
-          go run ./cmd/internal/build_libbox -target android -platform "android/$ARCH"
-          mkdir -p "dist/$ARCH"
-          mv libbox.aar libbox-legacy.aar "dist/$ARCH/"
+          set -euo pipefail
+          case "$ARCH" in 386|amd64|arm|arm64) ;; *) exit 1 ;; esac
+          [[ "$SING_BOX_BUILD_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+[-.][0-9A-Za-z.-]+$ ]]
+          grep -Eq '^Pkg.Revision[[:space:]]*=[[:space:]]*28[.]0[.]13004108[[:space:]]*$' "$ANDROID_NDK_HOME/source.properties"
+          export GOTOOLCHAIN=local
+          go version
+          temp="$(mktemp -d "${RUNNER_TEMP}/kotlin.XXXXXX")"
+          trap 'rm -rf "$temp"' EXIT
+          curl -fsSL --retry 3 https://github.com/JetBrains/kotlin/releases/download/v2.4.10/kotlin-compiler-2.4.10.zip -o "$temp/kotlin.zip"
+          printf '%s  %s\n' '473dd66c7a3ef4b182065b3da670466c1bf2773a9dbb0ed8b33a39fe9d4f876d' "$temp/kotlin.zip" | sha256sum -c -
+          unzip -q "$temp/kotlin.zip" -d "$temp"
+          export KOTLIN_HOME="$temp/kotlinc"
+          export PATH="$KOTLIN_HOME/bin:$PATH"
+          make lib_android TARGET="android/$ARCH" VERSION="$SING_BOX_BUILD_VERSION" OUT="dist/$ARCH"
+          test -s "dist/$ARCH/libbox.aar"
+          test -s "dist/$ARCH/libbox-legacy.aar"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: custom-libbox-${{ matrix.arch }}
@@ -179,6 +188,19 @@ jobs:
           mkdir -p ../app/libs
           go run ./cmd/internal/merge_aar -output ../app/libs/libbox.aar ../libbox-inputs/*/libbox.aar
           go run ./cmd/internal/merge_aar -output ../app/libs/libbox-legacy.aar ../libbox-inputs/*/libbox-legacy.aar
+          python3 - <<'PY'
+          import pathlib
+          import zipfile
+          expected = {f'jni/{abi}/libbox.so' for abi in ('arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86')}
+          for flavor in ('libbox.aar', 'libbox-legacy.aar'):
+              with zipfile.ZipFile(pathlib.Path('../app/libs', flavor)) as aar:
+                  native = [entry.filename for entry in aar.infolist()
+                            if entry.filename.startswith('jni/') and not entry.is_dir()]
+                  if len(native) != len(expected) or set(native) != expected:
+                      raise RuntimeError(f'{flavor}: unexpected native libraries: {native}')
+                  if any(aar.getinfo(name).file_size == 0 for name in expected):
+                      raise RuntimeError(f'{flavor}: empty native library')
+          PY
       - name: Build signed release APKs
         id: build
         env:
