@@ -1,0 +1,29 @@
+name: Validate reviewed Android sync candidate
+on:
+  push:
+    branches: [maintenance/custom-sync]
+    paths: ['.github/custom-sync/validation-request.json']
+permissions:
+  contents: read
+concurrency:
+  group: reviewed-android-candidate-validation
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.repository == 'csbxd/sing-box-for-android' && github.ref == 'refs/heads/maintenance/custom-sync'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run synchronization safeguard tests
+        run: python3 -m unittest discover -v -s .github/custom-sync -p 'test_*.py'
+      - name: Prepare actual cherry-picks without credentials or ref writes
+        run: python3 .github/custom-sync/sync.py --prepare-only --request-path .github/custom-sync/validation-request.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reviewed-android-candidate-audit
+          path: sync-result.json
+          if-no-files-found: error
