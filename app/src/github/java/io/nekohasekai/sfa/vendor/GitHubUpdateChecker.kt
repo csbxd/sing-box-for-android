@@ -53,7 +53,7 @@ class GitHubUpdateChecker : Closeable {
             return checkCustomUpdate(releases)
         }
         val release = releases.filter { !it.draft }.reduceOrNull { best, candidate ->
-            if (Libbox.compareSemver(candidate.version, best.version)) candidate else best
+            if (compareSemver(candidate.version, best.version)) candidate else best
         } ?: return null
         if (!compareSemver(release.version, BuildConfig.VERSION_NAME)) {
             return null
