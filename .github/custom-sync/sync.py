@@ -34,6 +34,26 @@ REPLAYS = {
 }
 
 
+# Exact, separately reviewed compatibility commits. The original replay and
+# its author/message and stable patch checks are unchanged.
+REPLAY_BRIDGES = {
+    ('dev', '8a3823d24d83290c7720899f26d1451c209107d1', '53dbcb48629f87de56ec3240436ae96f62745c19'): (
+        'c861cde50e2a93bc8173b16b3c26c75fb3028c54',
+        'abe7e026f8722aee4120c3e2622d12c5b64c8408',
+    ),
+}
+
+
+def replay_plan(branch, upstream):
+    for original in REPLAYS[branch]:
+        bridge = REPLAY_BRIDGES.get((branch, upstream, original))
+        if bridge:
+            yield bridge[0], 'compatibility-before'
+        yield original, 'original'
+        if bridge:
+            yield bridge[1], 'compatibility-after'
+
+
 def raw(*args, cwd=None, data=None):
     return subprocess.check_output(args, cwd=cwd, input=data)
 
@@ -132,7 +152,8 @@ def validate_source(expected, state, branch):
 
 def prepare_target(target, state, work_root):
     branch, expected, upstream = target['branch'], target['expected_head'], target['upstream_sha']
-    git('fetch', '--no-tags', 'origin', expected, state['source_sha'], *REPLAYS[branch])
+    plan = list(replay_plan(branch, upstream))
+    git('fetch', '--no-tags', 'origin', expected, state['source_sha'], *(sha for sha, _ in plan))
     git('fetch', '--no-tags', UPSTREAM, upstream)
     validate_source(expected, state, branch)
     if state['upstream_sha'] == upstream and state['replay_commits'] == REPLAYS[branch]:
@@ -144,7 +165,7 @@ def prepare_target(target, state, work_root):
     git('config', 'user.name', 'github-actions[bot]', cwd=work)
     git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com', cwd=work)
     mapping = []
-    for original in REPLAYS[branch]:
+    for original, role in plan:
         git('-c', 'rerere.enabled=false', 'cherry-pick', original, cwd=work)
         replayed = git('rev-parse', 'HEAD', cwd=work)
         before_metadata, after_metadata = metadata(original, work), metadata(replayed, work)
@@ -162,6 +183,8 @@ def prepare_target(target, state, work_root):
             )
         mapping.append({'original': original, 'cherry_pick': replayed, 'patch_id': after_patch,
                         'metadata_sha256': hashlib.sha256(after_metadata).hexdigest(), 'metadata_preserved': True})
+        if role != 'original':
+            mapping[-1]['compatibility_role'] = role
     if git('status', '--porcelain', cwd=work):
         raise RuntimeError('Replay worktree is dirty')
     source = git('rev-parse', 'HEAD', cwd=work)
