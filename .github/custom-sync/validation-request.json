@@ -1,12 +1,7 @@
 {
   "schema": 1,
-  "request_id": "weekly-20261214-android-beta1-diagnose-8a3823d",
+  "request_id": "weekly-20261214-android-independent",
   "targets": [
-    {
-      "branch": "dev",
-      "expected_head": "eab2a00aedb167ac2bd5b7fe4135d0ebb2b3d7a3",
-      "upstream_sha": "8a3823d24d83290c7720899f26d1451c209107d1"
-    },
     {
       "branch": "main",
       "expected_head": "80b0d5b043727c0047324438ced33e55f352b46e",
