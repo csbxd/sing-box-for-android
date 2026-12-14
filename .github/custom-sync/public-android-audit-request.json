@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "request_id": "weekly-20261207-android-alpha17c1-public-bytes",
-  "tag": "v1.15.0-alpha.17.c1",
-  "source_sha": "5e9e834be051aa4d9c094e7ad1b386d4d265eb10",
-  "source_tree": "91a32aaac55f1b40b6baf44dc232a2529d02f54b",
-  "core_sha": "96d1c8a432ca6d06efbbb1182dd28f21d3c6e886",
-  "version_code": 756,
+  "request_id": "weekly-20261214-public-android-beta1-c1",
+  "tag": "v1.15.0-beta.1.c1",
+  "source_sha": "c24ada480ad731e1e42dfe8e53cfeaa8ef45c7b8",
+  "source_tree": "e55d85d49c98cdc8af26687c5492441ed74d0706",
+  "core_sha": "ad69de6fb3e59d7236f5b5314bbb5ed9dad61666",
+  "version_code": 759,
   "certificate_sha256": "fba2a95f3dff8c2bcb729f9b13e294c7f337b394cc3b9266e901ca49f8a363ac"
 }
