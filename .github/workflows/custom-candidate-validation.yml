@@ -21,6 +21,8 @@ jobs:
       - name: Run synchronization safeguard tests
         run: python3 -m unittest discover -v -s .github/custom-sync -p 'test_*.py'
       - name: Prepare actual cherry-picks without credentials or ref writes
+        env:
+          ANDROID_SYNC_DIAGNOSTICS: '1'
         run: python3 .github/custom-sync/sync.py --prepare-only --request-path .github/custom-sync/validation-request.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

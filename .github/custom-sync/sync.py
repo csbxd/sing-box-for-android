@@ -152,7 +152,14 @@ def prepare_target(target, state, work_root):
             raise RuntimeError('Author/date/full commit message changed during cherry-pick')
         before_patch, after_patch = patch_id(original, work), patch_id(replayed, work)
         if before_patch != after_patch:
-            raise RuntimeError('Stable patch ID changed; manual review is required')
+            if os.environ.get('ANDROID_SYNC_DIAGNOSTICS') == '1' and os.environ.get('CUSTOM_SYNC_REQUIRE_TOKEN') != '1':
+                for label, sha in (('original', original), ('replayed', replayed)):
+                    print(label + ' ' + sha, flush=True)
+                    print(git('show', '--format=', '--binary', '--no-ext-diff', sha, cwd=work), flush=True)
+            raise RuntimeError(
+                f'Stable patch ID changed on {branch} replay {original} ({before_patch} -> {after_patch}); '
+                'manual review is required'
+            )
         mapping.append({'original': original, 'cherry_pick': replayed, 'patch_id': after_patch,
                         'metadata_sha256': hashlib.sha256(after_metadata).hexdigest(), 'metadata_preserved': True})
     if git('status', '--porcelain', cwd=work):

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "request_id": "weekly-20261214-android-beta1-validate-8a3823d",
+  "request_id": "weekly-20261214-android-beta1-diagnose-8a3823d",
   "targets": [
     {
       "branch": "dev",
