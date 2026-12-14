@@ -29,6 +29,7 @@ REPLAYS = {
         'ef5787b67687f2d2052591dae7f8f0c6dc2b1a81',
         'd322973089c332cf17c7042574847f243e1f2735',
         '3959cbc35d090f84f922efb176495b878a4cfe2a',
+        'b2b0e2ae9f32cbc51a01c16f0d4405c20a0e3ec5',
     ],
     'main': [], 'stable': [], 'wip': [],
 }
@@ -37,6 +38,10 @@ REPLAYS = {
 # Exact, separately reviewed compatibility commits. The original replay and
 # its author/message and stable patch checks are unchanged.
 REPLAY_BRIDGES = {
+    ('dev', '8a3823d24d83290c7720899f26d1451c209107d1', '42dcd74a65f02b1fb99b5a6fe171067041355bf0'): (
+        'b316514393992560a0d3e4cfb98db721eebbf602',
+        '984f427c45b38a79a1247e865baa5dcce5d25fe6',
+    ),
     ('dev', '8a3823d24d83290c7720899f26d1451c209107d1', '53dbcb48629f87de56ec3240436ae96f62745c19'): (
         'c861cde50e2a93bc8173b16b3c26c75fb3028c54',
         'b0bf5eda89b79945d433e6ff7932b3dc3989fd95',
