@@ -1,11 +1,12 @@
 {
   "schema": 1,
-  "request_id": "dec21-android-main-restored",
+  "request_id": "dec21-android-dev-reviewed",
   "targets": [
     {
-      "branch": "main",
-      "expected_head": "532c73b9f03001ff6b4c03c10667acc371445479",
-      "upstream_sha": "595c91aca1a5eceed92eecbd12ff3185b24f1cc5"
+      "branch": "dev",
+      "expected_head": "d0497405fd2335f67b9ef1f28f6a87904ed94d6e",
+      "upstream_sha": "251f41fa0310ea5a89e253f14dc71d24646dac40",
+      "expected_tree": "abcfd91255c8d3e09bf45b3af8646dd228562b06"
     }
   ]
 }
