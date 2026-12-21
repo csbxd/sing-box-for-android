@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "request_id": "dec21-android-dev-review-v2",
+  "request_id": "dec21-android-dev-gradle",
   "targets": [
     {
       "branch": "dev",
