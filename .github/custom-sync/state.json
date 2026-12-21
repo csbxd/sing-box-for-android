@@ -162,14 +162,14 @@
     "main": {
       "branch": "main",
       "skip": false,
-      "upstream_sha": "532c73b9f03001ff6b4c03c10667acc371445479",
-      "previous_head": "80b0d5b043727c0047324438ced33e55f352b46e",
-      "source_sha": "532c73b9f03001ff6b4c03c10667acc371445479",
-      "source_tree": "60773d197132037a79af6f638db9793bebe75c4a",
-      "source_fingerprint": "37904cc13ce08fd271426673ed9a3bca4d30acd0184d52bd42116f616a26fddd",
+      "upstream_sha": "595c91aca1a5eceed92eecbd12ff3185b24f1cc5",
+      "previous_head": "532c73b9f03001ff6b4c03c10667acc371445479",
+      "source_sha": "595c91aca1a5eceed92eecbd12ff3185b24f1cc5",
+      "source_tree": "956204b8c79504bac52c6e92c9c59c8bd77a2517",
+      "source_fingerprint": "1e405451e706e02d61996cfafa78fb27344f39a1a317bebd9ff2da2ba611907c",
       "replay_commits": [],
       "mapping": [],
-      "backup_branch": "backup/sync-main-weekly-20261214-android-main-stable-wip"
+      "backup_branch": "backup/sync-main-dec21-android-main-restored"
     },
     "stable": {
       "branch": "stable",
