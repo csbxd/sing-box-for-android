@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "request_id": "weekly-20261214-android-dev-replay-and-ffi",
+  "request_id": "dec21-android-dev-candidate",
   "targets": [
     {
       "branch": "dev",
-      "expected_head": "eab2a00aedb167ac2bd5b7fe4135d0ebb2b3d7a3",
-      "upstream_sha": "8a3823d24d83290c7720899f26d1451c209107d1"
+      "expected_head": "d0497405fd2335f67b9ef1f28f6a87904ed94d6e",
+      "upstream_sha": "251f41fa0310ea5a89e253f14dc71d24646dac40"
     }
   ]
 }
