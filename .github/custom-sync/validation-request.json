@@ -1,11 +1,21 @@
 {
   "schema": 1,
-  "request_id": "dec21-android-dev-gradle",
+  "request_id": "dec28-android-dev-validate",
   "targets": [
     {
       "branch": "dev",
-      "expected_head": "d0497405fd2335f67b9ef1f28f6a87904ed94d6e",
-      "upstream_sha": "251f41fa0310ea5a89e253f14dc71d24646dac40"
+      "expected_head": "99e3691fff96aab86d8f5d3c43b3e5918ba9d175",
+      "upstream_sha": "a3cf303aee5ff6b6b404349df9d2bef9facd4296"
+    },
+    {
+      "branch": "stable",
+      "expected_head": "092aefd125420a9862a461093b6ce6be65b9afa6",
+      "upstream_sha": "092aefd125420a9862a461093b6ce6be65b9afa6"
+    },
+    {
+      "branch": "wip",
+      "expected_head": "2ce3c747af032b48bd7696f31dd8856ac7f3f917",
+      "upstream_sha": "2ce3c747af032b48bd7696f31dd8856ac7f3f917"
     }
   ]
 }
