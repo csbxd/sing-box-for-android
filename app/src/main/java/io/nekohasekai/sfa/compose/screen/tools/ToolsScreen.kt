@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.DeviceHub
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.NetworkCheck
@@ -240,14 +241,14 @@ fun ToolsScreen(
                         }
                     }
                 }
-                vpnState.endpoints.forEachIndexed { index, endpoint ->
+                vpnState.endpoints.sortedByDescending { it.endpointType == "netbird" }.forEachIndexed { index, endpoint ->
                     ListItem(
                         headlineContent = {
                             Text(vpnState.title(endpoint), style = MaterialTheme.typography.bodyLarge)
                         },
                         leadingContent = {
                             Icon(
-                                imageVector = Icons.Outlined.Route,
+                                imageVector = if (endpoint.endpointType == "netbird") Icons.Outlined.DeviceHub else Icons.Outlined.Route,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                             )
