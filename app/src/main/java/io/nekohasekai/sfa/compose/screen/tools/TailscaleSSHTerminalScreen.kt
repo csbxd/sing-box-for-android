@@ -105,13 +105,12 @@ fun TailscaleSSHTerminalScreen(
     val quickConnectPeerIDs = Settings.tailscaleSSHQuickConnectPeers
     val activePeerAddress = activeSession?.presentedSession?.peerAddress
     val activeEndpointTag = activeSession?.presentedSession?.endpointTag
+    val canDuplicate = tailscaleState.endpoints.any { it.endpointTag == activeEndpointTag && it.backendState == "Running" }
     val otherQuickConnectPeers = remember(tailscaleState, quickConnectPeerIDs, activePeerAddress, activeEndpointTag) {
         tailscaleState.endpoints.flatMap { endpoint ->
             endpoint.userGroups.flatMap { group ->
                 group.peers.filter { peer ->
-                    peer.online && peer.sshHostKeys.isNotEmpty() &&
-                        peer.tailscaleIPs.isNotEmpty() &&
-                        peer.id != endpoint.selfPeer?.id &&
+                    endpoint.canSSH(peer) &&
                         quickConnectPeerIDs.contains(peer.stableID) &&
                         !(endpoint.endpointTag == activeEndpointTag && peer.tailscaleIPs.firstOrNull() == activePeerAddress)
                 }.map { peer -> peer to endpoint.endpointTag }
@@ -165,7 +164,7 @@ fun TailscaleSSHTerminalScreen(
                             expandedNewSession = false
                         },
                     ) {
-                        if (otherQuickConnectPeers.isEmpty()) {
+                        if (canDuplicate && otherQuickConnectPeers.isEmpty()) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.tailscale_ssh_new_session)) },
                                 leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },
@@ -174,7 +173,7 @@ fun TailscaleSSHTerminalScreen(
                                     sessionStore.duplicateCurrentSession()
                                 },
                             )
-                        } else {
+                        } else if (otherQuickConnectPeers.isNotEmpty()) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.tailscale_ssh_new_session)) },
                                 leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },
@@ -187,7 +186,7 @@ fun TailscaleSSHTerminalScreen(
                                 onClick = { expandedNewSession = !expandedNewSession },
                             )
                             if (expandedNewSession) {
-                                if (activeSession != null) {
+                                if (canDuplicate && activeSession != null) {
                                     DropdownMenuItem(
                                         text = {
                                             Text(

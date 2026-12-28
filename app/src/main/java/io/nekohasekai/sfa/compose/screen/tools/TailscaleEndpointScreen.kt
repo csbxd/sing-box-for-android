@@ -120,9 +120,11 @@ fun TailscaleEndpointScreen(
             .padding(scaffoldPadding)
             .padding(vertical = 8.dp),
     ) {
-        val hasThisDevice = endpoint.backendState == "Running" && endpoint.selfPeer != null
-        val hasExitNode = endpoint.backendState == "Running" && endpoint.hasExitNodeCandidates
-        val hasTaildrop = endpoint.backendState == "Running" &&
+        val running = endpoint.backendState == "Running"
+        val showNetwork = running || endpoint.backendState == "Stopped"
+        val hasThisDevice = showNetwork && endpoint.selfPeer != null
+        val hasExitNode = showNetwork && endpoint.hasExitNodeCandidates
+        val hasTaildrop = showNetwork &&
             (endpoint.taildropFileCount > 0 || endpointSends.isNotEmpty())
         val hasAuth = endpoint.authURL.isNotEmpty()
         val canReauthenticate = state.supportsReauthenticate && endpoint.backendState == "NeedsLogin" && !hasAuth && !endpoint.keyAuth
@@ -180,7 +182,7 @@ fun TailscaleEndpointScreen(
                     ),
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                 )
-                if (endpoint.backendState == "Running" && endpoint.selfPeer != null) {
+                if (hasThisDevice) {
                     val thisDeviceIsLast = !hasExitNode && !hasTaildrop && !hasAuth
                     ListItem(
                         headlineContent = {
@@ -253,12 +255,14 @@ fun TailscaleEndpointScreen(
                             )
                         },
                         trailingContent = {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            if (running) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         },
                         modifier = Modifier
                             .clip(
@@ -268,7 +272,7 @@ fun TailscaleEndpointScreen(
                                     RoundedCornerShape(0.dp)
                                 },
                             )
-                            .clickable {
+                            .clickable(enabled = running) {
                                 navController.navigate(
                                     "tools/tailscale/${Uri.encode(endpointTag)}/exit_node",
                                 )
@@ -403,9 +407,8 @@ fun TailscaleEndpointScreen(
                                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
                             )
                         }
-                        val canSSH = peer.online && peer.sshHostKeys.isNotEmpty() &&
-                            peer.tailscaleIPs.isNotEmpty() && peer.id != endpoint.selfPeer?.id
-                        var showSSHMenu by remember { mutableStateOf(false) }
+                        val canSSH = endpoint.canSSH(peer)
+                        var showSSHMenu by remember(canSSH) { mutableStateOf(false) }
                         Box {
                             PeerItem(
                                 peer = peer,

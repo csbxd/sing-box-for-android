@@ -364,9 +364,11 @@ fun NavHost(
         ) { backStackEntry ->
             val endpointTag = Uri.decode(backStackEntry.arguments?.getString("endpointTag") ?: return@composable)
             val taildropViewModel: TaildropViewModel = viewModel()
+            val tailscaleViewModel: TailscaleStatusViewModel = tailscaleStatusViewModel ?: viewModel()
             TaildropInboxScreen(
                 navController = navController,
                 viewModel = taildropViewModel,
+                tailscaleViewModel = tailscaleViewModel,
                 endpointTag = endpointTag,
             )
         }

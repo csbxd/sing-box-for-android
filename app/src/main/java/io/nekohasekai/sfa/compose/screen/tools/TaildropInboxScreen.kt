@@ -73,8 +73,11 @@ import androidx.appcompat.R as AppCompatR
 fun TaildropInboxScreen(
     navController: NavController,
     viewModel: TaildropViewModel,
+    tailscaleViewModel: TailscaleStatusViewModel,
     endpointTag: String,
 ) {
+    val tailscale by tailscaleViewModel.uiState.collectAsState()
+    val readOnly = tailscale.endpoints.firstOrNull { it.endpointTag == endpointTag }?.backendState != "Running"
     val state by viewModel.uiState.collectAsState()
     val sendSessions by TaildropSendManager.sessions.collectAsState()
     val sending = sendSessions.filter { it.endpointTag == endpointTag }
@@ -90,7 +93,7 @@ fun TaildropInboxScreen(
         )
     }
 
-    var menuExpanded by remember { mutableStateOf(false) }
+    var menuExpanded by remember(readOnly) { mutableStateOf(false) }
 
     OverrideTopBar {
         TopAppBar(
@@ -104,7 +107,7 @@ fun TaildropInboxScreen(
                 }
             },
             actions = {
-                if (state.files.isNotEmpty()) {
+                if (!readOnly && state.files.isNotEmpty()) {
                     IconButton(onClick = { menuExpanded = true }) {
                         Icon(
                             Icons.Default.MoreVert,
@@ -145,8 +148,8 @@ fun TaildropInboxScreen(
         onDispose { viewModel.cancel() }
     }
 
-    LaunchedEffect(endpointTag, state.files) {
-        if (state.hasUpdate && state.files.isNotEmpty()) {
+    LaunchedEffect(endpointTag, state.files, readOnly) {
+        if (!readOnly && state.hasUpdate && state.files.isNotEmpty()) {
             viewModel.markInboxRead(endpointTag)
         }
     }
@@ -158,7 +161,7 @@ fun TaildropInboxScreen(
     ) { destination ->
         val name = pendingSaveName
         pendingSaveName = null
-        if (destination == null || name == null) return@rememberLauncherForActivityResult
+        if (readOnly || destination == null || name == null) return@rememberLauncherForActivityResult
         scope.launch {
             try {
                 withContext(Dispatchers.IO) {
@@ -274,7 +277,7 @@ fun TaildropInboxScreen(
                                     } else {
                                         TaildropSendManager.cancel(session.id)
                                     }
-                                },
+                                }.takeUnless { readOnly },
                                 finished = session.finished,
                                 modifier = Modifier.padding(horizontal = 16.dp),
                             )
@@ -312,7 +315,7 @@ fun TaildropInboxScreen(
                             },
                             transferredBytes = file.receivedBytes,
                             totalBytes = file.size,
-                            onCancel = { viewModel.cancelReceiving(endpointTag, file.senderID, file.name) },
+                            onCancel = { viewModel.cancelReceiving(endpointTag, file.senderID, file.name) }.takeUnless { readOnly },
                             modifier = Modifier.padding(horizontal = 16.dp),
                         )
                     }
@@ -341,6 +344,7 @@ fun TaildropInboxScreen(
                         }
                         FileItem(
                             file = file,
+                            readOnly = readOnly,
                             onSave = {
                                 pendingSaveName = file.name
                                 saveLauncher.launch(file.name)
@@ -378,17 +382,17 @@ private fun SectionHeader(title: String) {
 @Composable
 private fun FileItem(
     file: TaildropFileData,
+    readOnly: Boolean,
     onSave: () -> Unit,
     onOpen: () -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showMenu by remember { mutableStateOf(false) }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onOpen)
+            .then(if (readOnly) Modifier else Modifier.clickable(onClick = onOpen))
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -411,6 +415,8 @@ private fun FileItem(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        if (readOnly) return@Row
+        var showMenu by remember { mutableStateOf(false) }
         Box {
             IconButton(
                 onClick = { showMenu = true },

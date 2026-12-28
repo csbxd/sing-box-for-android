@@ -145,13 +145,10 @@ fun ToolsScreen(
                 val endpoints = tailscaleEndpoints
                 endpoints.forEachIndexed { index, endpoint ->
                     val shape = endpointRowShape(index, endpointRowCount)
-                    var showSSHMenu by remember { mutableStateOf(false) }
                     val sshPeers = remember(endpoint) {
-                        endpoint.userGroups.flatMap { it.peers }.filter { peer ->
-                            peer.online && peer.sshHostKeys.isNotEmpty() &&
-                                peer.tailscaleIPs.isNotEmpty() && peer.id != endpoint.selfPeer?.id
-                        }
+                        endpoint.userGroups.flatMap { it.peers }.filter(endpoint::canSSH)
                     }
+                    var showSSHMenu by remember(endpoint.endpointTag, sshPeers.isNotEmpty()) { mutableStateOf(false) }
                     Box {
                         ListItem(
                             headlineContent = {

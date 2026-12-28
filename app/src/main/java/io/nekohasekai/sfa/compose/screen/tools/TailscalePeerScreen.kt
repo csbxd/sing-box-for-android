@@ -97,19 +97,10 @@ fun TailscalePeerScreen(
     peerId: String,
 ) {
     val state by viewModel.uiState.collectAsState()
-    val peer = viewModel.peer(endpointTag, peerId)
-    val endpoint = viewModel.endpoint(endpointTag)
+    val endpoint = state.endpoints.firstOrNull { it.endpointTag == endpointTag }
+    val peer = endpoint?.peer(peerId)
     val isSelf = endpoint?.selfPeer?.id == peerId
-    val pingViewModel: TailscalePingViewModel = viewModel()
-    val pingState by pingViewModel.uiState.collectAsState()
-
-    DisposableEffect(Unit) {
-        onDispose {
-            if (pingState.isRunning) {
-                pingViewModel.stopPing()
-            }
-        }
-    }
+    val running = endpoint?.backendState == "Running"
 
     OverrideTopBar {
         TopAppBar(
@@ -164,7 +155,7 @@ fun TailscalePeerScreen(
     val scope = rememberCoroutineScope()
 
     fun sendFiles(uris: List<Uri>, releasePermissions: () -> Unit = {}) {
-        if (uris.isEmpty()) {
+        if (!running || uris.isEmpty()) {
             releasePermissions()
             return
         }
@@ -199,9 +190,9 @@ fun TailscalePeerScreen(
             .padding(vertical = 8.dp),
     ) {
         // Network section (self peer only): network name + reauthenticate + logout
-        val networkName = endpoint?.networkName
-        val interactiveAuth = isSelf && endpoint?.backendState == "Running" && endpoint?.keyAuth == false
-        if (isSelf && (!networkName.isNullOrEmpty() || interactiveAuth)) {
+        val networkName = endpoint.networkName
+        val interactiveAuth = isSelf && running && !endpoint.keyAuth
+        if (isSelf && (networkName.isNotEmpty() || interactiveAuth)) {
             SectionHeader(stringResource(R.string.tailscale_network))
             Card(
                 modifier = Modifier
@@ -212,7 +203,7 @@ fun TailscalePeerScreen(
                 ),
             ) {
                 Column {
-                    if (!networkName.isNullOrEmpty()) {
+                    if (networkName.isNotEmpty()) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -319,8 +310,11 @@ fun TailscalePeerScreen(
         }
 
         // Ping section (not for self peer)
-        if (!isSelf && peer.online && peer.tailscaleIPs.isNotEmpty()) {
+        if (running && !isSelf && peer.online && peer.tailscaleIPs.isNotEmpty()) {
             val peerIP = peer.tailscaleIPs.first()
+            val pingViewModel: TailscalePingViewModel = viewModel()
+            val pingState by pingViewModel.uiState.collectAsState()
+            DisposableEffect(pingViewModel) { onDispose { pingViewModel.stopPing() } }
 
             Spacer(modifier = Modifier.height(16.dp))
             Row(
@@ -526,7 +520,7 @@ fun TailscalePeerScreen(
         }
 
         // Taildrop send zone (not for self peer)
-        val canSendFiles = peer.online && peer.canReceiveFiles && endpoint?.canShareFiles == true && !isSelf
+        val canSendFiles = running && peer.online && peer.canReceiveFiles && endpoint.canShareFiles && !isSelf
         if (canSendFiles) {
             val activity = LocalActivity.current
             var dropTargeted by remember { mutableStateOf(false) }
@@ -663,8 +657,7 @@ fun TailscalePeerScreen(
             }
         }
 
-        val canSSH = peer.sshHostKeys.isNotEmpty() && peer.online && !isSelf && peer.tailscaleIPs.isNotEmpty()
-        if (canSSH) {
+        if (endpoint.canSSH(peer)) {
             Spacer(modifier = Modifier.height(16.dp))
             Card(
                 modifier = Modifier
