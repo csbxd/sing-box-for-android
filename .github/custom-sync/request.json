@@ -1,12 +1,22 @@
 {
   "schema": 1,
-  "request_id": "dec28-independent-android",
+  "request_id": "dec28-android-dev-live",
   "targets": [
     {
-      "branch": "main",
-      "expected_head": "595c91aca1a5eceed92eecbd12ff3185b24f1cc5",
-      "upstream_sha": "7c8204b4ae8dcb27b58c549ab5c37984d7703682",
-      "expected_tree": "258a71617f59a42173239a07b66c546eea5f629b"
+      "branch": "dev",
+      "expected_head": "99e3691fff96aab86d8f5d3c43b3e5918ba9d175",
+      "upstream_sha": "a3cf303aee5ff6b6b404349df9d2bef9facd4296",
+      "expected_tree": "34adaaa332ab8f5b534ced239fba7c387eb25c25"
+    },
+    {
+      "branch": "stable",
+      "expected_head": "092aefd125420a9862a461093b6ce6be65b9afa6",
+      "upstream_sha": "092aefd125420a9862a461093b6ce6be65b9afa6"
+    },
+    {
+      "branch": "wip",
+      "expected_head": "2ce3c747af032b48bd7696f31dd8856ac7f3f917",
+      "upstream_sha": "2ce3c747af032b48bd7696f31dd8856ac7f3f917"
     }
   ]
 }
