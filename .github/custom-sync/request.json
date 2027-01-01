@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "request_id": "jan01-early-android-main",
+  "request_id": "jan01-early-android-dev-live",
   "targets": [
     {
-      "branch": "main",
-      "expected_head": "7c8204b4ae8dcb27b58c549ab5c37984d7703682",
-      "upstream_sha": "c5e79504c22c84d469f6dad3c48ae079719b3d67",
-      "expected_tree": "aad5b1de4dd8173fe19cbfbaa16362bcada7b565"
+      "branch": "dev",
+      "expected_head": "d12fa91d737ba4b2ac0cac2cb8f048e13217b076",
+      "upstream_sha": "176cc080b440283b41133efaecd086ff4e3f34c3",
+      "expected_tree": "94f97de65e10040204ecb8f42acaf2d85711ee52"
     }
   ]
 }
