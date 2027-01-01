@@ -39,11 +39,11 @@ REPLAYS = {
 # Exact, separately reviewed compatibility commits. The original replay and
 # its author/message and stable patch checks are unchanged.
 REPLAY_BRIDGES = {
-    ('dev', 'a3cf303aee5ff6b6b404349df9d2bef9facd4296', '42dcd74a65f02b1fb99b5a6fe171067041355bf0'): (
+    ('dev', '176cc080b440283b41133efaecd086ff4e3f34c3', '42dcd74a65f02b1fb99b5a6fe171067041355bf0'): (
         'b316514393992560a0d3e4cfb98db721eebbf602',
         '984f427c45b38a79a1247e865baa5dcce5d25fe6',
     ),
-    ('dev', 'a3cf303aee5ff6b6b404349df9d2bef9facd4296', '53dbcb48629f87de56ec3240436ae96f62745c19'): (
+    ('dev', '176cc080b440283b41133efaecd086ff4e3f34c3', '53dbcb48629f87de56ec3240436ae96f62745c19'): (
         'c861cde50e2a93bc8173b16b3c26c75fb3028c54',
         'b0bf5eda89b79945d433e6ff7932b3dc3989fd95',
     ),

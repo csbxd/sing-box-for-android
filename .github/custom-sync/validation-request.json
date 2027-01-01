@@ -1,21 +1,11 @@
 {
   "schema": 1,
-  "request_id": "dec28-android-dev-validate",
+  "request_id": "jan01-early-android-dev-validate",
   "targets": [
     {
       "branch": "dev",
-      "expected_head": "99e3691fff96aab86d8f5d3c43b3e5918ba9d175",
-      "upstream_sha": "a3cf303aee5ff6b6b404349df9d2bef9facd4296"
-    },
-    {
-      "branch": "stable",
-      "expected_head": "092aefd125420a9862a461093b6ce6be65b9afa6",
-      "upstream_sha": "092aefd125420a9862a461093b6ce6be65b9afa6"
-    },
-    {
-      "branch": "wip",
-      "expected_head": "2ce3c747af032b48bd7696f31dd8856ac7f3f917",
-      "upstream_sha": "2ce3c747af032b48bd7696f31dd8856ac7f3f917"
+      "expected_head": "d12fa91d737ba4b2ac0cac2cb8f048e13217b076",
+      "upstream_sha": "176cc080b440283b41133efaecd086ff4e3f34c3"
     }
   ]
 }
